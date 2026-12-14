@@ -1,0 +1,39 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check required pages exist
+        run: |
+          test -f index.html
+          test -f blog/index.html
+          test -f blog/numerai-experiments-december-2026/index.html
+          test -f numerai/index.html
+          test -f assets/rugby.jpg
+          test -f CNAME
+          grep -qx "keithmarange.com" CNAME
+      - name: Basic HTML sanity
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          bad = []
+          for p in pathlib.Path('.').rglob('*.html'):
+              if '.git' in p.parts: continue
+              t = p.read_text(errors='ignore').lower()
+              if '<html' not in t or '</html>' not in t:
+                  bad.append(str(p))
+          if bad:
+              print('Malformed HTML:', bad); sys.exit(1)
+          print('HTML OK')
+          PY
+      - name: No em dashes in site copy
+        run: |
+          if grep -rP '\x{2014}' --include='*.html' index.html blog/; then
+            echo "Em dash found in site copy"; exit 1
+          fi
+          echo "Copy OK"
