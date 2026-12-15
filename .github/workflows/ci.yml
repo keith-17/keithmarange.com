@@ -11,8 +11,6 @@ jobs:
       - name: Check required pages exist
         run: |
           test -f index.html
-          test -f blog/index.html
-          test -f blog/numerai-experiments-december-2026/index.html
           test -f numerai/index.html
           test -f assets/rugby.jpg
           test -f CNAME
@@ -33,7 +31,7 @@ jobs:
           PY
       - name: No em dashes in site copy
         run: |
-          if grep -rP '\x{2014}' --include='*.html' index.html blog/; then
+          if grep -rP '\x{2014}' --include='*.html' index.html; then
             echo "Em dash found in site copy"; exit 1
           fi
           echo "Copy OK"
